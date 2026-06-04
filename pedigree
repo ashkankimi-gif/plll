@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>World Dynasty Builder</title>
+
+<script src="https://unpkg.com/cytoscape@3.26.0/dist/cytoscape.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    display: flex;
+    height: 100vh;
+    font-family: Arial;
+    background: #0d0f16;
+    color: white;
+}
+
+/* PANEL */
+#panel {
+    width: 300px;
+    background: #141826;
+    padding: 12px;
+    overflow-y: auto;
+}
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    background: #22283a;
+    border: none;
+    color: white;
+    border-radius: 6px;
+}
+
+button {
+    background: #4c6fff;
+}
+
+/* GRAPH */
+#cy {
+    flex: 1;
+}
+
+/* TIMELINE */
+#timeline {
+    width: 260px;
+    background: #10131d;
+    overflow-y: scroll;
+    position: relative;
+    border-left: 1px solid #222;
+}
+
+.yearLine {
+    position: absolute;
+    left: 20px;
+    width: 2px;
+    background: #333;
+}
+
+.event {
+    position: absolute;
+    left: 40px;
+    width: 200px;
+    padding: 6px;
+    background: #1d2233;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.highlight {
+    border: 1px solid #4c6fff;
+}
+</style>
+</head>
+
+<body>
+
+<div id="panel">
+    <h3>Add Character</h3>
+
+    <input id="name" placeholder="Name">
+    <input id="birth" placeholder="Birth year" type="number">
+    <input id="death" placeholder="Death year">
+    <input id="parent" placeholder="Parent ID">
+
+    <button onclick="addCharacter()">Add</button>
+
+    <hr>
+    <div id="list"></div>
+</div>
+
+<div id="cy"></div>
+<div id="timeline"></div>
+
+<script>
+let db = JSON.parse(localStorage.getItem("world") || '{"nodes":[],"edges":[]}');
+
+function save(){
+    localStorage.setItem("world", JSON.stringify(db));
+}
+
+function addCharacter(){
+    const id = Date.now().toString();
+
+    const name = document.getElementById("name").value;
+    const birth = +document.getElementById("birth").value;
+    const death = document.getElementById("death").value;
+    const parent = document.getElementById("parent").value;
+
+    db.nodes.push({
+        data:{
+            id,
+            name,
+            birth,
+            death: death ? +death : null
+        }
+    });
+
+    if(parent){
+        db.edges.push({
+            data:{source: parent, target: id}
+        });
+    }
+
+    save();
+    render();
+}
+
+/* ---------- GRAPH ---------- */
+let cy;
+
+function renderGraph(){
+
+    if(cy
